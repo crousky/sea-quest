@@ -2,39 +2,59 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sea Quest • Arcade</title>
-<link rel="stylesheet" href="style.css">
-<body>
-<canvas id="water" aria-hidden="true"></canvas>
+<title>Sea Quest • First Light</title>
+<link rel="stylesheet" href="game/style.css">
 <main>
 <header>
-<div class="logo">
-<svg viewBox="0 0 20 16" width="54" fill="#56f9e1" aria-hidden="true">
+<div class="identity"><svg viewBox="0 0 20 16" width="54" fill="#56f9e1" aria-hidden="true">
 <path d="M7 0h6v1h2v2h2v6h-2v2h2v2h2v-2h1v3h-1v1h-3v-1h-2v-2h-2v2h1v2h-3v-4H9v4H6v-2h1v-2H5v2H4v1H1v-1H0v-3h1v2h2v-2h2V9H3V3h2V1h2Z"/>
 <path fill="#041428" d="M6 5h2v3H6zm6 0h2v3h-2zM9 8h2v1H9z"/>
 <path fill="#fff" d="M6 2h4v1H6zM5 3h1v1H5z"/>
-</svg><span>SEA <b>QUEST</b></span>
+</svg><strong class="brand">SEA <em>QUEST</em></strong></div>
+<div class="tools">
+<button id="pause" disabled>Pause</button>
+<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+<button id="settings">⚙ Settings</button>
 </div>
-<button id="help"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="5" width="22" height="14" rx="3"/><path stroke-dasharray="2 2" d="M5 9h15M5 12h15"/><path d="M8 15h8"/></svg>Controls</button>
 </header>
-<section id="gallery">
-<div class="divider"><h1>Choose your dive</h1><i></i><span>01 — 04</span></div>
-<div id="choices"></div>
+<section>
+<canvas id="ocean" width="1280" height="720" aria-label="Sea Quest underwater arena"></canvas>
+<div id="overlay">
+<canvas id="featured" width="600" height="265" aria-hidden="true"></canvas>
+<small id="region">ABYSSAL BLOOM · 01</small>
+<h1 id="title">First Light</h1>
+<p id="goal">Collect eight pearls, then dive through the ring below.</p>
+<div class="actions">
+<button id="action">Start dive</button>
+<button id="new" hidden>New campaign</button>
+<button id="endless" hidden>Endless</button>
+<button id="home" hidden>Main menu</button>
+</div>
+<div id="news" role="status"></div>
+</div>
 </section>
-<section id="player" hidden>
-<nav><button id="back">← All dives</button><h2></h2><button id="full">⛶ Fullscreen</button></nav>
-<div id="stage"></div>
-<p id="hint"></p>
-</section>
+<footer><span>Steer &nbsp; Mouse or <kbd>WASD</kbd></span><span>Fire &nbsp; Click or <kbd>Space</kbd></span><span>Pause &nbsp; <kbd>P</kbd></span></footer>
 </main>
-<dialog>
-<form method="dialog"><button aria-label="Close">✕</button></form>
-<h2>Controls</h2>
-<p>Move <kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd></p>
-<p>Fire <kbd>Space</kbd></p>
-<p>Pause / resume <kbd>P</kbd></p>
-<p>Restart <kbd>R</kbd></p>
-<p>All dives <kbd>Esc</kbd></p>
+<dialog aria-labelledby="label">
+<header><h2 id="label">Settings</h2><button id="done">Done</button></header>
+<p>Choose your sub. All seven handle the same way.</p>
+<nav id="fleet"></nav>
+<div id="records"></div>
+<label>Steering sensitivity <input id="gain" type="range" min="0.5" max="2" step=".1" value="1"><output id="value">1×</output></label>
+<label>Sound effects <input id="sound" type="checkbox" checked></label>
+<label>Reduced motion <input id="motion" type="checkbox"></label>
+<details><summary>How to play</summary>
+<p>Move the pointer farther away to swim faster. Use WASD or the arrow keys for eight-way steering. Each click or Space press fires one pulse along your nose.</p>
+<p>Gather all eight gold pearls and reach the glowing ring at the bottom. A pearl stuns nearby jellies for two seconds. Their rings show how long you have. Avoid spines and erupting vents.</p>
+<p>Press P to pause. Dives save at the results screen. Retrying restores three hearts and the score you entered with. Finish dive six to unlock Endless, where running out of hearts ends the run.</p>
+</details>
+<details><summary>Credits</summary>
+<p>Sea Quest · Original underwater arcade game by the Sea Quest team. Typefaces by Florian Karsten (Space Grotesk) and Jovanny Lemonad (Russo One), licensed under the SIL Open Font License.</p>
+</details>
 </dialog>
-<script src="arcade.js"></script>
-</body></html>
+<script src="game/engine.js"></script>
+<script src="game/render.js"></script>
+<script src="game/sound.js"></script>
+<script src="game/save.js"></script>
+<script src="game/app.js"></script>
+</html>

@@ -66,6 +66,5 @@ def verify(browser, entry):
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=which('chromium'))
-        for entry in ['index.html', 'Sea-Quest.html']:
-            verify(browser, entry)
+        verify(browser, 'prototypes.html')
         browser.close()

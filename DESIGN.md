@@ -2,7 +2,7 @@
 
 **Release goal** — A player can finish six handcrafted dives in one sitting, then chase a personal best in Endless. A skilled player can clear every dive without firing.
 
-**Current build** — Four standalone experiments and a vehicle trial. Abyssal Bloom supplies the controls, vehicles, pickups and combat. Its repeating waves are the starting point. The other three experiments remain available for comparison.
+**Release build** — All five implementation phases are included in the campaign. See the [README](README.md) for how to play, rebuild and test. The original [four experiments](prototypes.html) remain available for comparison. The design notes below record the decisions and acceptance targets used during development.
 
 ## The player experience
 
