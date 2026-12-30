@@ -11,6 +11,35 @@ const LEVELS = [
     pearls:[[487,241],[250,155],[181,363],[340,551],[780,237],[1030,155],[1099,363],[927,551]],
     hunters:[[150,235],[500,535],[793,158],[1080,503]],
     urchins:[[388,361],[893,361]], speed:74
+  },
+  {
+    name:'Slipstream', region:'Drift Narrows', hint:'Ride the current right. Return through still water.',
+    pearls:[[240,195],[226,362],[464,362],[815,362],[1040,362],[986,578],[471,569],[747,159]],
+    hunters:[[400,200],[903,208],[343,505],[1125,475]],
+    currents:[{x:124,y:294,w:1032,h:136,vx:72}],
+    urchins:[], speed:78
+  },
+  {
+    name:'The Divide', region:'Drift Narrows', hint:'Switch lanes through calm water between the urchins.',
+    pearls:[[510,218],[795,218],[1080,310],[944,531],[765,508],[465,508],[185,467],[247,210]],
+    hunters:[[141,283],[445,374],[963,162],[1100,552],[524,583]],
+    currents:[{x:108,y:150,w:1064,h:136,vx:80},{x:108,y:440,w:1064,h:136,vx:-80}],
+    urchins:[[350,353],[914,382]], speed:83
+  },
+  {
+    name:'First Ember', region:'Ember Rift', hint:'Rising bubbles warn of eruptions. Cross after the flare.',
+    pearls:[[519,221],[225,165],[185,403],[410,555],[794,546],[1090,465],[1001,178],[756,249]],
+    hunters:[[320,245],[855,369],[587,138],[302,570],[1108,281]],
+    vents:[[391,355],[889,355]],
+    urchins:[], speed:88
+  },
+  {
+    name:'Last Descent', region:'Ember Rift', hint:'Watch for three vents. Ride the flow left or circle the flanks.',
+    pearls:[[820,345],[1090,512],[1030,216],[756,159],[490,167],[241,203],[181,560],[405,338]],
+    hunters:[[343,155],[489,556],[868,215],[123,314],[962,595],[1148,360]],
+    currents:[{x:130,y:279,w:1020,h:132,vx:-80}],
+    vents:[[453,497],[640,154],[829,491]],
+    urchins:[], speed:93
   }
 ]
 
@@ -57,6 +86,9 @@ class Engine {
     this.p = {x:640, y:360, a:-.35, vx:0, vy:0}
     this.pearls = this.level.pearls.map(point)
     this.urchins = this.level.urchins.map(point)
+    this.currents = this.level.currents || []
+    this.vents = (this.level.vents || []).map(pos => ({...point(pos),r:65}))
+    this.syncVents()
     this.foes = this.level.hunters.map((pos,i) => ({...point(pos),i,stun:0}))
     this.transition('ready')
   }
@@ -144,6 +176,41 @@ class Engine {
     return speed
   }
 
+  drift() {
+    const {x,y} = this.p
+    for (const lane of this.currents) {
+      if (x < lane.x || x > lane.x+lane.w || y < lane.y || y > lane.y+lane.h) continue
+      // Fade the flow down to zero at the catch radius.
+      let scale = 1
+      for (const q of this.pearls) {
+        scale = Math.min(scale, (Math.hypot(x-q.x,y-q.y)-34)/16)
+      }
+      return lane.vx * Math.max(0,scale)
+    }
+    return 0
+  }
+
+  syncVents() {
+    // Each vent has a 4 s cycle. Stagger bursts evenly around the arena.
+    this.vents.forEach((vent,i) => {
+      const time = (this.t - 4*i/this.vents.length + 1e-9) % 4
+      if (time < 0) {
+        // Every eruption must first show the full warning, even on the first cycle.
+        vent.phase = 'idle'
+        vent.progress = Math.max(0, (time+2)/2)
+      } else if (time < 1.2) {
+        vent.phase = 'warning'
+        vent.progress = time/1.2
+      } else if (time < 2) {
+        vent.phase = 'active'
+        vent.progress = (time-1.2)/.8
+      } else {
+        vent.phase = 'idle'
+        vent.progress = (time-2)/2
+      }
+    })
+  }
+
   update(dt) {
     // Small bounded steps keep collisions stable even on slow frames.
     while (dt > 1e-10 && this.state === 'playing') {
@@ -159,11 +226,12 @@ class Engine {
     const mix = 1 - Math.exp(-dt/.115)
     p.vx += (Math.cos(p.a)*speed - p.vx)*mix
     p.vy += (Math.sin(p.a)*speed - p.vy)*mix
-    p.x = Math.max(46, Math.min(1234, p.x + p.vx*dt))
+    p.x = Math.max(46, Math.min(1234, p.x + (p.vx+this.drift())*dt))
     p.y = Math.max(90, Math.min(674, p.y + p.vy*dt))
     this.wake.unshift({x:p.x,y:p.y})
     if (this.wake.length > 22) this.wake.pop()
     this.t += dt
+    this.syncVents()
     this.flash = Math.max(0, this.flash - dt)
     this.ring = Math.max(0, this.ring - dt)
 
@@ -201,6 +269,7 @@ class Engine {
       return true
     })
     if (this.urchins.some(u => dist(u,p) < 45)) this.damage()
+    if (this.vents.some(v => v.phase === 'active' && dist(v,p) < v.r)) this.damage()
     if (!this.hp) this.transition('results')
     else if (!this.pearls.length && dist(p,{x:640,y:637}) < 49) {
       this.score += 500 + (this.clean ? 250 : 0)

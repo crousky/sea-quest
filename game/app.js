@@ -3,6 +3,11 @@ const ui = id => document.getElementById(id)
 const ocean = ui('ocean')
 const panel = document.querySelector('dialog')
 const engine = new Engine()
+const audio = new DiveAudio()
+ui('sound').onchange = () => {
+  audio.muted = !ui('sound').checked
+  audio.enable()
+}
 const renderer = new Renderer(ocean)
 const names = ['Raywing', 'Bumble', 'Twinfin']
 let model = 1
@@ -49,6 +54,7 @@ function togglePause() {
 }
 ui('pause').onclick = () => { togglePause(); ui('pause').blur() }
 ui('action').onclick = () => {
+  audio.enable()
   if (engine.state === 'paused') return engine.resume()
   if (engine.state === 'results') {
     if (!engine.hp) engine.retry()
@@ -99,7 +105,7 @@ function showSummary(state) {
       action = 'Retry dive'
       goal = 'Restart this dive with three hearts and ' + engine.entryScore + ' points.'
     } else {
-      title = final ? 'Bloom complete' : 'Dive complete'
+      title = final ? 'Descent complete' : 'Dive complete'
       action = final ? 'Play again' : 'Next dive'
       goal = score + ' points  ·  ' + (clean ? 'Clean dive +250' : 'Hull repaired +1')
     }
@@ -115,12 +121,14 @@ function frame(now) {
   last = now
   const state = engine.state
   if (state !== previous) {
+    ui('overlay').classList.toggle('victory', state === 'results' && engine.final && engine.hp > 0)
     ui('overlay').hidden = ['playing','settings'].includes(state)
     ui('pause').disabled = !['playing','paused'].includes(state)
     ui('pause').textContent = state === 'paused' ? 'Resume' : 'Pause'
     showSummary(state)
     previous = state
   }
+  audio.observe(engine)
   renderer.draw(engine,model)
   requestAnimationFrame(frame)
 }
