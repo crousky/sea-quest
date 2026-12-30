@@ -1,4 +1,19 @@
 // World coordinates are 1280 × 720. Times and velocities use seconds.
+const LEVELS = [
+  {
+    name:'First Light', region:'Abyssal Bloom', hint:'Collect gold pearls to stun jellies. Enter the ring below after the last pearl.',
+    pearls:[[839,434],[990,567],[436,509],[247,422],[252,199],[510,153],[774,203],[1050,312]],
+    hunters:[[374,310],[932,161],[849,530]],
+    urchins:[], speed:67
+  },
+  {
+    name:'Crossroads', region:'Abyssal Bloom', hint:'Avoid spiny urchins. Pulses cannot clear them.',
+    pearls:[[487,241],[250,155],[181,363],[340,551],[780,237],[1030,155],[1099,363],[927,551]],
+    hunters:[[150,235],[500,535],[793,158],[1080,503]],
+    urchins:[[388,361],[893,361]], speed:74
+  }
+]
+
 class Engine {
   constructor() {
     this.sensitivity = 1
@@ -6,17 +21,52 @@ class Engine {
   }
 
   reset() {
-    this.hp = 3
-    this.score = this.t = this.flash = this.ring = 0
-    this.wave = 1
+    this.flawless = true
+    this.retries = 0
+    this.loadDive(1, 0, 3)
+  }
+
+  get final() {
+    return this.wave === LEVELS.length
+  }
+
+  next() {
+    if (this.state === 'results' && this.hp > 0 && !this.final) {
+      this.loadDive(this.wave + 1, this.score, this.hp)
+    }
+  }
+
+  retry() {
+    if (this.state !== 'results' || this.hp !== 0) return
+    this.retries++
+    this.flawless = false
+    this.loadDive(this.wave, this.entryScore, 3)
+  }
+
+  loadDive(wave, score, hp) {
+    const point = ([x,y]) => ({x,y})
+    this.wave = wave
+    this.level = LEVELS[wave-1]
+    this.hp = hp
+    this.score = this.entryScore = score
+    this.clean = true
+    this.t = this.flash = this.ring = 0
+    this.ringCenter = null
     this.shots = []
     this.wake = []
     this.p = {x:640, y:360, a:-.35, vx:0, vy:0}
-    this.pearls = [[252,199],[510,153],[774,203],[1050,312],[839,434],[990,567],[436,509],[247,422]]
-      .map(([x,y]) => ({x,y}))
-    this.foes = [[374,310],[932,161],[708,525]]
-      .map(([x,y],i) => ({x,y,i,stun:0}))
+    this.pearls = this.level.pearls.map(point)
+    this.urchins = this.level.urchins.map(point)
+    this.foes = this.level.hunters.map((pos,i) => ({...point(pos),i,stun:0}))
     this.transition('ready')
+  }
+
+  damage() {
+    if (this.flash > 0 || !this.hp) return false
+    this.clean = this.flawless = false
+    this.flash = 2
+    this.hp--
+    return true
   }
 
   transition(state) {
@@ -145,18 +195,16 @@ class Engine {
         return true
       }
       const a = Math.atan2(p.y-f.y,p.x-f.x) + .72*Math.sin(this.t*2+f.i*4)
-      f.x += dt * Math.cos(a) * 67
-      f.y += dt * Math.sin(a) * 67
-      if (!this.flash && dist(f,p) < 40) {
-        this.flash = 2
-        this.hp--
-        return false
-      }
+      f.x += dt * Math.cos(a) * this.level.speed
+      f.y += dt * Math.sin(a) * this.level.speed
+      if (dist(f,p) < 40 && this.damage()) return false
       return true
     })
+    if (this.urchins.some(u => dist(u,p) < 45)) this.damage()
     if (!this.hp) this.transition('results')
     else if (!this.pearls.length && dist(p,{x:640,y:637}) < 49) {
-      this.score += 500
+      this.score += 500 + (this.clean ? 250 : 0)
+      this.hp = Math.min(3, this.hp+1)
       this.transition('results')
     }
   }
