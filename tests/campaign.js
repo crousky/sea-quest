@@ -135,3 +135,28 @@ test('clean bonus carries forward and failure rolls back failed points on retry'
   assert.equal(g.pearls.length, 8)
   assert.equal(g.flawless, false)
 })
+
+test('both Bloom dives can be cleared without firing or taking damage using only pointer steering', () => {
+  const g = new Engine()
+  const routes = [
+    [0, 1, 7, 6, 5, 4, 3, 2], // Sweep the left side before crossing to the right.
+    [0, 1, 2, 3, 4, 5, 6, 7], // Cross the middle after clearing the left loop.
+  ]
+  for (const [index, route] of routes.entries()) {
+    if (index) g.next()
+    g.start()
+    const points = route.map(i => g.pearls[i])
+    for (const goal of [...points, exit]) {
+      g.aim(goal.x, goal.y)
+      for (let i = 0; i < 360 && g.state === 'playing'; i++) {
+        g.update(1 / 60)
+        if (Math.hypot(g.p.x - goal.x, g.p.y - goal.y) < 28) break
+      }
+    }
+    assert.equal(g.wave, index + 1)
+    assert.equal(g.pearls.length, 0)
+    assert.equal(g.state, 'results')
+    assert.equal(g.score, 1550 * (index + 1))
+    assert.equal(g.flawless, true)
+  }
+})
