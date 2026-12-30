@@ -18,7 +18,13 @@
 <small id="region">ABYSSAL BLOOM · 01</small>
 <h1 id="title">First Light</h1>
 <p id="goal">Collect eight pearls, then dive through the ring below.</p>
+<div class="actions">
 <button id="action">Start dive</button>
+<button id="new" hidden>New campaign</button>
+<button id="endless" hidden>Endless</button>
+<button id="home" hidden>Main menu</button>
+</div>
+<div id="news" role="status"></div>
 </div>
 </section>
 <footer><span>Steer with the pointer or WASD</span><span>Click or Space to fire</span><span>P to pause</span></footer>
@@ -27,11 +33,13 @@
 <header><h2 id="label">Settings</h2><button id="done">Done</button></header>
 <p>Choose your sub. All three handle the same way.</p>
 <nav id="fleet"></nav>
+<div id="records"></div>
 <label>Steering sensitivity <input id="gain" type="range" min="0.5" max="2" step=".1" value="1"><output id="value">1×</output></label>
 <label>Sound effects <input id="sound" type="checkbox" checked></label>
 </dialog>
 <script src="engine.js"></script>
 <script src="render.js"></script>
 <script src="sound.js"></script>
+<script src="save.js"></script>
 <script src="app.js"></script>
 </html>

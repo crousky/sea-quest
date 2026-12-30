@@ -4,15 +4,23 @@ const ocean = ui('ocean')
 const panel = document.querySelector('dialog')
 const engine = new Engine()
 const audio = new DiveAudio()
+const profile = new Profile()
+const data = profile.data
+audio.muted = !data.sound
+ui('sound').checked = data.sound
 ui('sound').onchange = () => {
-  audio.muted = !ui('sound').checked
+  data.sound = ui('sound').checked
+  audio.muted = !data.sound
+  profile.save()
   audio.enable()
 }
 const renderer = new Renderer(ocean)
-const names = ['Raywing', 'Bumble', 'Twinfin']
+const names = ['Raywing', 'Bumble', 'Twinfin', 'Ghost Ray', 'Nautilus', 'Inferno', 'Golden Bumble']
+const goals = ['', '', '', 'Clear dive 2', 'Clear dive 4', 'Clear dive 6', 'No damage or retries']
 let model = 1
 
 function select(index) {
+  if (!profile.unlocked(index)) return
   model = index
   Array.from(ui('fleet').children).forEach((button,i) => button.setAttribute('aria-pressed', i === model))
 }
@@ -21,24 +29,34 @@ names.forEach((name,i) => {
   const preview = document.createElement('canvas')
   preview.width = 600
   preview.height = 265
-  button.append(preview, name)
+  const lock = document.createElement('span')
+  lock.textContent = goals[i]
+  button.append(preview, name, lock)
   ui('fleet').append(button)
   renderer.preview(preview, i)
   button.onclick = () => {
     select(i)
-    try { localStorage.setItem('sea-quest.vehicle', name) } catch {}
+    data.vehicle = model
+    profile.save()
   }
 })
-try {
-  const index = names.indexOf(localStorage.getItem('sea-quest.vehicle'))
-  if (index >= 0) model = index
-} catch {}
-select(model)
+select(data.vehicle)
+engine.sensitivity = data.gain
+ui('gain').value = data.gain
+ui('value').value = data.gain + '×'
 ui('gain').oninput = () => {
-  engine.sensitivity = Number(ui('gain').value)
+  data.gain = engine.sensitivity = Number(ui('gain').value)
+  profile.save()
   ui('value').value = engine.sensitivity + '×'
 }
 ui('settings').onclick = () => {
+  Array.from(ui('fleet').children).forEach((button,i) => {
+    button.disabled = !profile.unlocked(i)
+    button.lastChild.hidden = !button.disabled
+  })
+  ui('records').textContent = 'Campaign best ' + data.best + '  ·  ' + (data.cleared === 6
+    ? 'Endless best ' + data.endlessBest + '  ·  Deepest dive ' + data.deepest
+    : 'Clear dive 6 to unlock Endless') + (profile.available ? '' : '  ·  Session only')
   engine.settings(true)
   panel.showModal()
 }
@@ -53,12 +71,37 @@ function togglePause() {
   else if (engine.state === 'paused') engine.resume()
 }
 ui('pause').onclick = () => { togglePause(); ui('pause').blur() }
+let home = true
+let recorded = false
+let reward = ''
+function menu() {
+  home = true
+  engine.reset()
+  previous = null
+}
+ui('home').onclick = menu
+function launch(endless, checkpoint) {
+  home = false
+  engine.reset(endless)
+  if (checkpoint) {
+    const {wave,score,hp,flawless,retries} = checkpoint
+    engine.loadDive(wave,score,hp)
+    engine.flawless = flawless
+    engine.retries = retries
+  }
+  previous = null
+}
+ui('new').onclick = () => launch(false)
+ui('endless').onclick = () => launch(true)
 ui('action').onclick = () => {
   audio.enable()
+  if (home && data.checkpoint) return launch(false, data.checkpoint)
+  home = false
   if (engine.state === 'paused') return engine.resume()
   if (engine.state === 'results') {
+    if (!engine.hp && engine.endless) return launch(true)
     if (!engine.hp) engine.retry()
-    else if (engine.final) engine.reset()
+    else if (engine.final) return menu()
     else engine.next()
     return
   }
@@ -110,6 +153,25 @@ function showSummary(state) {
       goal = score + ' points  ·  ' + (clean ? 'Clean dive +250' : 'Hull repaired +1')
     }
   }
+  const victory = finished && hp && final
+  ui('new').hidden = !(home && data.checkpoint)
+  ui('endless').hidden = !(data.cleared === 6 && (home || victory))
+  ui('home').hidden = home || victory || state === 'playing'
+  ui('news').textContent = finished ? reward : ''
+  if (victory) action = 'Main menu'
+  if (home && data.checkpoint) {
+    title = 'Welcome back'
+    goal = 'Campaign checkpoint  ·  ' + data.checkpoint.score + ' points'
+    action = 'Continue dive ' + data.checkpoint.wave
+    ui('region').textContent = 'SEA QUEST'
+  } else if (engine.endless) {
+    ui('region').textContent = 'ENDLESS · ' + wave + '  /  ' + level.region.toUpperCase()
+    if (finished && !hp) {
+      title = 'Run complete'
+      goal = score + ' points · Best ' + data.endlessBest
+      action = 'Play again'
+    }
+  }
   ui('title').textContent = title
   ui('action').textContent = action
   ui('goal').textContent = goal
@@ -121,6 +183,16 @@ function frame(now) {
   last = now
   const state = engine.state
   if (state !== previous) {
+    if (state === 'playing' || state === 'ready') recorded = false
+    if (state === 'results' && !recorded) {
+      const before = names.map((_,i) => profile.unlocked(i))
+      const hadEndless = data.cleared === 6
+      profile.record(engine)
+      const gained = names.filter((_,i) => profile.unlocked(i) && !before[i])
+      if (!hadEndless && data.cleared === 6) gained.push('Endless')
+      reward = gained.length ? 'Unlocked · ' + gained.join(' + ') : ''
+      recorded = true
+    }
     ui('overlay').classList.toggle('victory', state === 'results' && engine.final && engine.hp > 0)
     ui('overlay').hidden = ['playing','settings'].includes(state)
     ui('pause').disabled = !['playing','paused'].includes(state)
