@@ -43,20 +43,49 @@ const LEVELS = [
   }
 ]
 
+// These edge spawns clear pearls, hazards and existing hunters on every layout.
+const REINFORCEMENTS = [[1184,144],[96,624],[1184,624],[96,144],[96,512]]
+
+function endlessLevel(wave) {
+  const circuit = Math.floor((wave-1) / LEVELS.length)
+  const base = LEVELS[(wave-1) % LEVELS.length]
+  const mirror = circuit % 2 === 1
+  const reflect = ([x,y]) => [mirror ? 1280-x : x, y]
+  const hunters = base.hunters.concat(REINFORCEMENTS.slice(0, circuit)).slice(0,8)
+  const vents = (base.vents || []).map(reflect)
+  // Change the eruption order without changing warning or burst durations.
+  if (circuit % 4 >= 2) vents.reverse()
+  return {
+    ...base,
+    speed:Math.min(145, base.speed + circuit*12),
+    hunters:hunters.map(reflect),
+    pearls:base.pearls.map(reflect),
+    urchins:base.urchins.map(reflect),
+    vents,
+    currents:(base.currents || []).map(lane => mirror
+      ? {...lane, x:1280-lane.x-lane.w, vx:-lane.vx}
+      : {...lane}),
+    hint:mirror && base.currents
+      ? 'Follow the current arrows. The flow has reversed.'
+      : base.hint
+  }
+}
+
 class Engine {
   constructor() {
     this.sensitivity = 1
     this.reset()
   }
 
-  reset() {
+  reset(endless = false) {
+    this.endless = endless
     this.flawless = true
     this.retries = 0
     this.loadDive(1, 0, 3)
   }
 
   get final() {
-    return this.wave === LEVELS.length
+    return !this.endless && this.wave === LEVELS.length
   }
 
   next() {
@@ -66,7 +95,7 @@ class Engine {
   }
 
   retry() {
-    if (this.state !== 'results' || this.hp !== 0) return
+    if (this.endless || this.state !== 'results' || this.hp !== 0) return
     this.retries++
     this.flawless = false
     this.loadDive(this.wave, this.entryScore, 3)
@@ -75,7 +104,7 @@ class Engine {
   loadDive(wave, score, hp) {
     const point = ([x,y]) => ({x,y})
     this.wave = wave
-    this.level = LEVELS[wave-1]
+    this.level = this.endless ? endlessLevel(wave) : LEVELS[wave-1]
     this.hp = hp
     this.score = this.entryScore = score
     this.clean = true

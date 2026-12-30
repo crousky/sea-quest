@@ -38,3 +38,16 @@ button,#action{padding:7px;font-size:13px}small,#goal{font-size:12px}#goal{margi
 label+label{margin-top:16px}
 input[type=checkbox]{flex:0;min-width:auto;width:22px;height:22px}
 .victory h1{color:#ffdf87;text-shadow:0 0 36px #ffd47b88}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#news{color:#ffda75;font-weight:bold;margin-top:16px}
+#news:empty{display:none}
+#records{margin-bottom:22px;font-size:14px;color:#88e6eb}
+#fleet{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fleet span{display:block;font-size:11px;color:#b5d9ec}
+#fleet button:disabled{opacity:.72}
+#fleet button:disabled canvas{filter:grayscale(1);opacity:.48}
+@media(max-width:560px){
+ #fleet{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #news{margin-top:6px;font-size:12px}
+ .actions{gap:4px}
+}

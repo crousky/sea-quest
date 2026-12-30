@@ -356,6 +356,10 @@ class Renderer {
           ['#fff', '#cbfcff', '#9ec8f8', '#3752ae'],
           ['#fff1a4', '#ffce28', '#ffac07', '#e55a00'],
           ['#fff3dc', '#ff8954', '#ff471b', '#ae1e37'],
+          ['#f9ffff', '#89fff1', '#559afa', '#7024b5'],
+          ['#ffe9bf', '#cc9577', '#9e4764', '#351c4b'],
+          ['#fff4a5', '#fa8334', '#cc1721', '#360926'],
+          ['#fffed3', '#f7b413', '#fff899', '#e27a0d', '#7a3311'],
         ][type],
       )
       const part = (str, color, edge = ink, width = 1.8) => paint(new Path2D(str), color, edge, width)
@@ -400,7 +404,7 @@ class Renderer {
         part('M-37 0 Q-20 -9 0 -7 L0 7 Q-18 9 -37 0', steel)
         for (let i = 0; i < 3; i++) ((c.fillStyle = cyan), c.fillRect(-21 + 6 * i, -4, 2, 8))
         lens(12, 0, 11)
-      } else if (type === 1) {
+      } else if (type === 1 || type === 6) {
         pair(() => {
           part('M-21 9 Q-39 14 -37 28 L-14 22 L0 10Z', shell)
           part('M-31 19 l1 6', null, '#fff', 3)
@@ -415,7 +419,25 @@ class Renderer {
           dot(7, 25, 2, '#fff')
           dot(31, 16, 3, '#fff')
         })
-      } else {
+        if (type === 6) {
+          light(0, -28, 34, '#fff095a0')
+          part(
+            'M-18 -26 L-23 -44 L-11 -38 L-5 -52 L2 -38 L13 -45 L9 -27Z',
+            gradient(-51, -25, '#ffed7f', '#e89816', '#fff9b9'),
+            ink,
+          )
+          part('M-17 -30 L9 -31', null, '#975018', 2.4)
+          part('M-5 -42l4 6 -4 4 -4 -4Z', '#ed2678', 'white', 1)
+          for (let [x, y] of [
+            [-23, -44],
+            [-5, -52],
+            [13, -45],
+          ])
+            dot(x, y, 2.4, '#fff4ad')
+          part('M-23 -16 Q-19 -22 -12 -23', null, 'white', 2)
+          dot(31, -15, 3.8, 'white')
+        }
+      } else if (type === 2) {
         part('M-24 -24 H16 L39 0 L16 24 H-24Z', steel)
         pair(() => {
           jet(-35, 23)
@@ -428,6 +450,59 @@ class Renderer {
         part('M-20 -9 L-7 -16 L25 -13 L43 0 L25 13 L-7 16 L-20 9Z', shell)
         part('M-16 -7H0V7H-16Z', steel)
         lens(14, 0, 11)
+      } else if (type === 3) {
+        light(-14, 0, 65, '#47f3ee9f')
+        pair(() => {
+          part(
+            'M21 3 Q14 33 -42 46 Q-15 26 -29 12 L-43 5Z',
+            gradient(0, 45, '#9566ffcc', '#6ff9ff66', '#bcffffaa'),
+            cyan,
+          )
+          part('M10 12 Q-2 29 -33 41 M-1 9 Q-12 31 -36 42', null, '#e3faff', 1)
+          part('M-21 13 Q-45 26 -65 13 Q-35 20 -20 6Z', '#9985ffab', '#9edfff', 1)
+          for (let j = 0; j < 5; j++) dot(-2 - 7 * j, 24 + j * 4, 1.4, '#fff')
+        })
+        part('M-44 0 Q-25 -15 16 -16 Q60 0 16 16 Q-25 15 -44 0', shell, '#d9ffff')
+        part('M-51 0Q-29 -6 1 -4V4Q-29 6 -51 0', '#573cd6', cyan)
+        lens(14, 0, 12)
+      } else if (type === 4) {
+        pair(() => {
+          jet(-29, 18)
+          part('M-29 9L-6 14 18 27 -12 34 -28 28Z', steel)
+          part('M-19 26L-7 29', null, cyan)
+        })
+        part('M-15 -27L18 -21 42 0 18 21 -15 27Z', shell)
+        dot(-9, 0, 31, ink)
+        dot(-9, 0, 29, shell)
+        c.save()
+        c.translate(-9, 0)
+        for (let i = 0; i < 12; i++) {
+          c.rotate(tau / 12)
+          part('M-2 -28 Q2 -24 4 -16', null, '#4a2435', 2)
+          dot(3, -25, 1.8, '#fff5d8')
+        }
+        dot(0, 0, 20, ink)
+        part(
+          'M13 14 C-3 29 -25 8 -16 -10 C-7 -26 16 -17 13 0 C10 15 -10 12 -8 0 Q-5 -8 2 -3',
+          null,
+          '#ffd49b',
+          4,
+        )
+        c.restore()
+        lens(23, 0, 11)
+      } else if (type === 5) {
+        light(-14, 0, 70, '#ff4200ad')
+        pair(() => {
+          part('M-14 4 L-61 16 L-39 5 -46 1Z', '#ff6e12', '#ffb00d')
+          part('M23 1 L-6 30 -45 39 -36 17 -44 6 Z', shell, ink)
+          part('M18 8 L-11 29 -42 35 -36 18 -41 8Z', '#351631')
+          part('M-37 32L-27 21 -20 23 -12 12 M-27 21L-31 13', null, '#ff9a33', 2.3)
+          part('M-38 36L-8 29 18 8', null, '#ffe470', 1.6)
+        })
+        part('M-33 -4 L-14 -15 9 -19 41 0 9 19 -14 15 -33 4Z', shell)
+        part('M-30 -4 L-12 -10 14 0 -12 10 -30 4Z', ink)
+        part('M-32 0 L-18 -3 -16 2 -7 -1', null, '#ffdd62', 2)
+        lens(15, 0, 11)
       }
       light(37, 0, 14, '#5effffae')
       dot(37, 0, 3, 'white')
@@ -534,19 +609,21 @@ class Renderer {
       dot(-21, -14, 2, 'white')
       c.restore()
     }
-    function label(txt, x, y, col = 'white', size = 22) {
+    function label(txt, x, y, col = 'white', size = 22, maxWidth = 1280) {
       c.textAlign = 'center'
       c.font = 'bold ' + size + 'px monospace'
       c.fillStyle = col
-      c.fillText(txt, x, y)
+      c.fillText(txt, x, y, maxWidth)
     }
 
-    function hud(wave, score, hp, remaining) {
+    function hud(wave, score, hp, remaining, endless) {
       c.fillStyle = gradient(0, 87, '#040e2ef5', '#040e2ed6', '#03042300')
       c.fillRect(0, 0, 1280, 87)
-      label('DIVE  ' + String(wave).padStart(2, '0'), 105, 44, cyan, 27)
+      const number = String(wave).padStart(2, '0')
+      if (endless) label('ENDLESS  ' + number, 170, 44, cyan, 25, 290)
+      else label('DIVE  ' + number, 105, 44, cyan, 27)
       label('SCORE', 430, 42, '#bdd1fa', 20)
-      label(String(score).padStart(6, '0'), 562, 46, 'white', 34)
+      label(String(score).padStart(6, '0'), 562, 46, 'white', 34, 174)
       light(822, 34, 20, '#ffbd44aa')
       dot(822, 34, 10, gold)
       dot(819, 31, 3, 'white')
@@ -610,7 +687,7 @@ class Renderer {
       c.rotate(p.a)
       hull(model)
       c.restore()
-      hud(wave, score, hp, pearls.length)
+      hud(wave, score, hp, pearls.length, engine.endless)
       c.restore()
     }
   }
