@@ -22,6 +22,7 @@ let model = 1
 function select(index) {
   if (!profile.unlocked(index)) return
   model = index
+  renderer.preview(ui('featured'), model)
   Array.from(ui('fleet').children).forEach((button,i) => button.setAttribute('aria-pressed', i === model))
 }
 names.forEach((name,i) => {
@@ -64,7 +65,32 @@ ui('done').onclick = () => panel.close()
 panel.onclose = () => {
   engine.settings(false)
   ui('settings').blur()
+  previous = null
 }
+
+engine.reduced = ui('motion').checked = data.reduced
+ui('motion').onchange = () => {
+  engine.reduced = data.reduced = ui('motion').checked
+  profile.save()
+}
+ui('full').hidden = !document.fullscreenEnabled
+ui('full').onclick = async () => {
+  ui('full').blur()
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    ui('full').hidden = true
+  }
+}
+document.onfullscreenchange = () => {
+  const label = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'
+  ui('full').title = label
+  ui('full').setAttribute('aria-label', label)
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) engine.pause()
+})
 
 function togglePause() {
   if (engine.state === 'playing') engine.pause()
@@ -153,6 +179,7 @@ function showSummary(state) {
       goal = score + ' points  ·  ' + (clean ? 'Clean dive +250' : 'Hull repaired +1')
     }
   }
+  ui('featured').hidden = paused || finished
   const victory = finished && hp && final
   ui('new').hidden = !(home && data.checkpoint)
   ui('endless').hidden = !(data.cleared === 6 && (home || victory))
@@ -182,7 +209,8 @@ function frame(now) {
   engine.update(Math.min(.05,(now-last)/1000))
   last = now
   const state = engine.state
-  if (state !== previous) {
+  const changed = state !== previous
+  if (changed) {
     if (state === 'playing' || state === 'ready') recorded = false
     if (state === 'results' && !recorded) {
       const before = names.map((_,i) => profile.unlocked(i))
@@ -201,7 +229,7 @@ function frame(now) {
     previous = state
   }
   audio.observe(engine)
-  renderer.draw(engine,model)
+  if (changed || state === 'playing') renderer.draw(engine,model)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

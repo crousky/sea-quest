@@ -586,12 +586,13 @@ class Renderer {
         c.globalAlpha = 1 - Math.min(0.6, f.stun * 1.2)
       }
       light(0, 7, 102, '#ff1ba477')
+      const sway = Math.sin(t + f.i) * 0.28
       for (let i = -4; i <= 4; i++) {
-        let l = 99 - Math.abs(i) * 11 + 10 * Math.sin(i * 3)
+        const l = 99 - Math.abs(i) * 11 + 10 * Math.sin(i * 3)
         c.beginPath()
         c.moveTo(i * 6, 0)
-        for (let j = 0; j <= l; j += 2)
-          c.lineTo(i * 6 + Math.sin(j / 11 + t * 3 + i) * j * 0.1 + Math.sin(t + f.i) * j * 0.28, j)
+        for (let j = 4; j <= l; j += 4)
+          c.lineTo(i * 6 + Math.sin(j / 11 + t * 3 + i) * j * 0.1 + sway * j, j)
         c.strokeStyle = gradient(0, l, '#ffcbfb', pink, '#752dee00')
         c.lineWidth = i % 2 ? 3 : 1.4
         c.stroke()
@@ -632,20 +633,27 @@ class Renderer {
     }
 
     this.draw = (engine, model = 1) => {
-      const { t, p, pearls, foes, shots, hp, score, wave, flash, ring, ringCenter, wake } = engine
+      const { reduced, p, pearls, foes, shots, hp, score, wave, flash, ring, ringCenter, wake } = engine
+      // Freeze decoration only. Hazard phases, stun countdowns and positions
+      // continue to follow simulation time, including when sound is muted.
+      const t = reduced ? 0 : engine.t
       c.save()
       c.scale(screenCanvas.width / 1280, screenCanvas.height / 720)
       scenery(engine.level.region)
       c.drawImage(bg, 0, 0)
       for (const lane of engine.currents) current(lane, t)
       for (const v of engine.vents) vent(v, t)
-      for (let [x, y, r] of dust)
-        dot(
-          x + 7 * Math.sin(t + y),
-          (720 + y - ((t * r * 9) % 720)) % 720,
-          r,
-          region === 'Ember Rift' ? '#ffb55aac' : '#abfcff75',
-        )
+      if (!reduced) {
+        c.beginPath()
+        for (const [x, y, r] of dust) {
+          const px = x + 7 * Math.sin(t + y)
+          const py = (720 + y - ((t * r * 9) % 720)) % 720
+          c.moveTo(px + r, py)
+          c.arc(px, py, r, 0, tau)
+        }
+        c.fillStyle = region === 'Ember Rift' ? '#ffb55aac' : '#abfcff75'
+        c.fill()
+      }
       if (!pearls.length) descent(t)
       for (const hazard of engine.urchins) urchin(hazard, t)
       for (let b of pearls) {
@@ -659,11 +667,11 @@ class Renderer {
       }
 
       foes.forEach((f) => jelly(f, t))
-      wake.forEach((v, i) => light(v.x, v.y, Math.max(1, 24 - i), '#10efff26'))
+      if (!reduced) wake.forEach((v, i) => light(v.x, v.y, Math.max(1, 24 - i), '#10efff26'))
       if (ring > 0) {
         c.globalAlpha = ring
         c.beginPath()
-        c.arc(ringCenter.x, ringCenter.y, 205 * (1 - ring / 0.56), 0, tau)
+        c.arc(ringCenter.x, ringCenter.y, reduced ? 205 : 205 * (1 - ring / 0.56), 0, tau)
         c.strokeStyle = gold
         c.lineWidth = 5
         c.stroke()
@@ -681,7 +689,7 @@ class Renderer {
         c.arc(0, 0, 49, 0, tau)
         c.strokeStyle = cyan
         c.lineWidth = 3
-        c.globalAlpha = 0.68 + 0.28 * Math.cos(t * 12)
+        c.globalAlpha = reduced ? 1 : 0.68 + 0.28 * Math.cos(t * 12)
         c.stroke()
       }
       c.rotate(p.a)
