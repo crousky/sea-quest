@@ -1,0 +1,37 @@
+@font-face{font-family:Space;src:url(../fonts/space-grotesk-latin-400-normal.woff2)}
+@font-face{font-family:Space;font-weight:bold;src:url(../fonts/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Russo;src:url(../fonts/russo-one-latin-400-normal.woff2)}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at top,#113553,#030818 80%);margin:0;color:#f5fbff;min-height:100dvh;display:grid;place-items:center;font:16px Space,system-ui}
+main{width:min(95vw,calc((100dvh - 140px)*16/9),1440px)}
+header,footer,.tools,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:16px 0}
+.brand,h1{font:clamp(18px,3vw,32px) Russo,sans-serif;transform:skew(-8deg);text-shadow:0 4px #173453}
+em,small{color:#64ffe6;font-style:normal}
+button{background:#122542;color:white;padding:10px 16px;border:1px solid #406080;border-radius:10px;font:bold 15px Space,system-ui;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled,button[aria-pressed=true]{border-color:#66fff2;color:#66fff2}
+button:focus-visible{outline:3px solid #ffcf58}
+section{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #46708f,0 25px 60px #0006}
+canvas{width:100%;display:block}
+#ocean{cursor:crosshair;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse,#030b25f5 14%,#060e2ba3 47%,#04051b36);text-align:center}
+[hidden]{display:none!important}
+h1{font-size:clamp(28px,6vw,82px);margin:8px 0}
+small{letter-spacing:.19em;font:bold 14px monospace}
+p,footer{color:#c9daee}
+#goal{margin:4px 0 24px;max-width:90%}
+#action,#done{background:#61f3da;color:#051b28;border:none}
+#action{padding:14px 36px;font-size:18px}
+#action:hover,#done:hover{background:white;color:#09243b}
+dialog{background:#091d35;border:1px solid #366883;border-radius:18px;width:min(760px,96vw);color:white;padding:24px}
+dialog::backdrop{background:#02071abf;backdrop-filter:blur(5px)}
+dialog header,h2{margin:0;padding:0}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+nav button{padding:6px 0 12px}
+input{flex:1;min-width:60px;accent-color:#64ffe6}
+footer{font-size:14px}
+@media(max-width:620px),(max-height:480px){
+footer{display:none}header{padding:6px 0}main{width:min(98vw,calc((100dvh - 56px)*16/9))}
+button,#action{padding:7px;font-size:13px}small,#goal{font-size:12px}#goal{margin:0 0 8px}
+}
