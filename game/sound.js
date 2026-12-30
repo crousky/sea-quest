@@ -43,10 +43,14 @@ class DiveAudio {
         if (vent.phase === 'warning') this.sweep(220, 740, .6, 'triangle')
         if (vent.phase === 'active') this.sweep(108, 32, .75, 'triangle')
       })
+      this.phases = game.vents.map(v => v.phase)
+    } else if (game.state === 'ready') {
+      // The opening warning is already visible before Start. Play it once on
+      // launch, leaving the last audible phase intact across pause and settings.
+      this.phases = []
     }
     this.health = game.hp
     this.remaining = game.pearls.length
     this.projectiles = game.shots.length
-    this.phases = game.vents.map(v => v.phase)
   }
 }
