@@ -50,7 +50,12 @@ function togglePause() {
 ui('pause').onclick = () => { togglePause(); ui('pause').blur() }
 ui('action').onclick = () => {
   if (engine.state === 'paused') return engine.resume()
-  if (engine.state === 'results') engine.reset()
+  if (engine.state === 'results') {
+    if (!engine.hp) engine.retry()
+    else if (engine.final) engine.reset()
+    else engine.next()
+    return
+  }
   engine.start()
 }
 function aim(e) {
@@ -75,6 +80,35 @@ window.onkeydown = e => {
 window.onkeyup = e => engine.key(e.key.toLowerCase(),false)
 window.onblur = () => engine.pause()
 
+function showSummary(state) {
+  const {wave,level,hp,score,clean,final} = engine
+  const finished = state === 'results'
+  const paused = state === 'paused'
+  ui('region').textContent = level.region.toUpperCase() + ' · ' + String(wave).padStart(2,'0')
+  document.title = 'Sea Quest • ' + level.name
+  let title = level.name
+  let action = 'Start dive'
+  let goal = level.hint
+  if (paused) {
+    title = 'Paused'
+    action = 'Resume'
+    goal = 'Gather the gold pearls and reach the glowing ring below.'
+  } else if (finished) {
+    if (!hp) {
+      title = 'Dive ended'
+      action = 'Retry dive'
+      goal = 'Restart this dive with three hearts and ' + engine.entryScore + ' points.'
+    } else {
+      title = final ? 'Bloom complete' : 'Dive complete'
+      action = final ? 'Play again' : 'Next dive'
+      goal = score + ' points  ·  ' + (clean ? 'Clean dive +250' : 'Hull repaired +1')
+    }
+  }
+  ui('title').textContent = title
+  ui('action').textContent = action
+  ui('goal').textContent = goal
+}
+
 let previous, last = performance.now()
 function frame(now) {
   engine.update(Math.min(.05,(now-last)/1000))
@@ -84,11 +118,7 @@ function frame(now) {
     ui('overlay').hidden = ['playing','settings'].includes(state)
     ui('pause').disabled = !['playing','paused'].includes(state)
     ui('pause').textContent = state === 'paused' ? 'Resume' : 'Pause'
-    ui('title').textContent = state === 'results' ? (engine.hp ? 'Dive complete' : 'Dive ended') :
-      state === 'paused' ? 'Paused' : 'First Light'
-    ui('action').textContent = state === 'paused' ? 'Resume' : state === 'results' ? 'Dive again' : 'Start dive'
-    ui('goal').textContent = state === 'results' ? engine.score + ' points' :
-      'Collect eight pearls, then dive through the ring below.'
+    showSummary(state)
     previous = state
   }
   renderer.draw(engine,model)

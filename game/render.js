@@ -200,11 +200,67 @@ class Renderer {
       c = main
     }
 
+    // Sharp red silhouettes mark fixed hazards, independent of pearl stuns.
+    const spine = new Path2D('M-5 -13 L0 -35 L5 -13Z')
+    function urchin({ x, y }, t) {
+      c.save()
+      c.translate(x, y)
+      light(0, 0, 66, '#ff234883')
+      for (let i = 0; i < 12; i++) {
+        c.rotate(tau / 12)
+        paint(spine, '#49133e', '#ff755e', 1.6)
+        dot(0, -34, 2, '#ffceb7')
+      }
+      dot(0, 0, 21, '#ff786a')
+      dot(0, 0, 19, '#210d34')
+      for (let i = 0; i < 8; i++) {
+        c.rotate(tau / 8)
+        dot(0, 15, 1.6, '#ff7e8c')
+      }
+      dot(0, 0, 10 + Math.sin(4 * t), '#fa3654')
+      paint(new Path2D('M-4 -4L4 4 M4 -4L-4 4'), null, 'white', 2.8)
+      c.restore()
+    }
+
+    function descent(t) {
+      c.save()
+      c.translate(640, 637)
+      light(0, 0, 112, '#17fff9df')
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 48; i++) {
+          const u = (i / 48 + t * 0.39) % 1
+          const x = side * (64 - 41 * u + 11 * Math.sin(u * 9 + t))
+          const y = -225 + 192 * u
+          c.globalAlpha = u
+          const r = 1.5 + 3 * ((i % 5) / 5)
+          dot(x, y, r, cyan)
+          dot(x, y, r * 0.6, '#08689b')
+        }
+      }
+      c.globalAlpha = 1
+      for (let i = 0; i < 3; i++) {
+        const y = -120 + 19 * i + 4 * Math.sin(t * 4 - i)
+        paint(new Path2D('M-13 ' + y + 'l13 8 13 -8'), null, cyan, 4)
+      }
+      dot(0, 0, 48, cyan)
+      dot(0, 0, 45, '#013452')
+      for (let j = 0; j < 24; j++)
+        dot(Math.sin(t + (j * tau) / 24) * 47, Math.cos(t + (j * tau) / 24) * 47, 2.5, 'white')
+      label('DIVE', 0, 8, 'white', 24)
+      c.restore()
+    }
+
     function jelly(f, t) {
       c.save()
       c.translate(f.x, f.y + Math.sin(t * 2 + f.i) * 5)
       if (f.stun > 0) {
-        c.globalAlpha = f.stun < 0.5 ? 0.55 + 0.2 * Math.sin(f.stun * 14) : 0.4
+        // Countdown arc empties as the bell regains its color.
+        c.beginPath()
+        c.arc(0, -5, 41, -Math.PI / 2, -Math.PI / 2 + Math.PI * f.stun)
+        c.lineWidth = 4
+        c.strokeStyle = f.stun < 0.5 ? gold : cyan
+        c.stroke()
+        c.globalAlpha = 1 - Math.min(0.6, f.stun * 1.2)
       }
       light(0, 7, 102, '#ff1ba477')
       for (let i = -4; i <= 4; i++) {
@@ -257,12 +313,8 @@ class Renderer {
       c.drawImage(bg, 0, 0)
       for (let [x, y, r] of dust)
         dot(x + 7 * Math.sin(t + y), (720 + y - ((t * r * 9) % 720)) % 720, r, '#abfcff75')
-      if (!pearls.length) {
-        light(640, 637, 86, cyan)
-        for (let j = 0; j < 36; j++)
-          dot(640 + Math.sin(t + (j * tau) / 36) * 47, 637 + Math.cos(t + (j * tau) / 36) * 47, 3, cyan)
-        label('DIVE', 640, 644, '#090933')
-      }
+      if (!pearls.length) descent(t)
+      for (const hazard of engine.urchins) urchin(hazard, t)
       for (let b of pearls) {
         let { x, y } = b
         light(x, y, 50 + 6 * Math.sin(t * 3 + x), '#ff9e00ab')
