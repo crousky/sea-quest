@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea Quest • First Light</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>
+<strong class="brand">SEA <em>QUEST</em></strong>
+<div class="tools">
+<button id="pause" disabled>Pause</button>
+<button id="settings">⚙ Settings</button>
+</div>
+</header>
+<section>
+<canvas id="ocean" width="1280" height="720" aria-label="Sea Quest underwater arena"></canvas>
+<div id="overlay">
+<small id="region">ABYSSAL BLOOM · 01</small>
+<h1 id="title">First Light</h1>
+<p id="goal">Collect eight pearls, then dive through the ring below.</p>
+<button id="action">Start dive</button>
+</div>
+</section>
+<footer><span>Steer with the pointer or WASD</span><span>Click or Space to fire</span><span>P to pause</span></footer>
+</main>
+<dialog aria-labelledby="label">
+<header><h2 id="label">Settings</h2><button id="done">Done</button></header>
+<p>Choose your sub. All three handle the same way.</p>
+<nav id="fleet"></nav>
+<label>Steering sensitivity <input id="gain" type="range" min="0.5" max="2" step=".1" value="1"><output id="value">1×</output></label>
+</dialog>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</html>
