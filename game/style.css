@@ -35,3 +35,6 @@ footer{font-size:14px}
 footer{display:none}header{padding:6px 0}main{width:min(98vw,calc((100dvh - 56px)*16/9))}
 button,#action{padding:7px;font-size:13px}small,#goal{font-size:12px}#goal{margin:0 0 8px}
 }
+label+label{margin-top:16px}
+input[type=checkbox]{flex:0;min-width:auto;width:22px;height:22px}
+.victory h1{color:#ffdf87;text-shadow:0 0 36px #ffd47b88}

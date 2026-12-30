@@ -39,62 +39,310 @@ class Renderer {
       colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v))
       return g
     }
-    c.fillStyle = gradient(0, 720, '#191362', '#110d49', '#040628')
-    c.fillRect(0, 0, 1280, 720)
-    light(480, -100, 720, '#009cde')
-    light(1060, 310, 510, '#7419a489')
-    for (let i = 0; i < 70; i++) {
-      let x = rnd() * 1160,
-        w = rnd() * 60,
-        b = x + (x - 840) * 0.6
-      paint(
-        new Path2D('M' + x + ' 0 h' + w + ' L' + (b + w * 2) + ' 700 H' + b + 'Z'),
-        gradient(0, 640, '#7ddcff0d', '#737aff00'),
-      )
-    }
-    function fan(x, y, a, h, n, col) {
-      let X = x + h * Math.sin(a),
-        Y = y - h * Math.cos(a)
-      c.lineCap = 'round'
-      c.beginPath()
-      c.moveTo(x, y)
-      c.lineTo(X, Y)
-      c.strokeStyle = col
-      c.lineWidth = n * n * 0.44
-      c.stroke()
-      if (n) for (let s of [-1, 1]) fan(X, Y, a + s * rnd() * 0.64, h * (0.58 + rnd() * 0.35), n - 1, col)
-      else if (rnd() < 0.33) dot(X, Y, rnd() * 3, '#a677ff80')
-    }
-    for (let j = 0; j < 3; j++) {
-      let col = ['#18104b', '#100b37', '#060523'][j]
-      let y = 380 + j * 80
-      for (let i = 0; i < 120; i++) {
+    function bloom() {
+      c.fillStyle = gradient(0, 720, '#191362', '#110d49', '#040628')
+      c.fillRect(0, 0, 1280, 720)
+      light(480, -100, 720, '#009cde')
+      light(1060, 310, 510, '#7419a489')
+      for (let i = 0; i < 70; i++) {
+        let x = rnd() * 1160,
+          w = rnd() * 60,
+          b = x + (x - 840) * 0.6
+        paint(
+          new Path2D('M' + x + ' 0 h' + w + ' L' + (b + w * 2) + ' 700 H' + b + 'Z'),
+          gradient(0, 640, '#7ddcff0d', '#737aff00'),
+        )
+      }
+      function fan(x, y, a, h, n, col) {
+        let X = x + h * Math.sin(a),
+          Y = y - h * Math.cos(a)
+        c.lineCap = 'round'
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(X, Y)
+        c.strokeStyle = col
+        c.lineWidth = n * n * 0.44
+        c.stroke()
+        if (n) for (let s of [-1, 1]) fan(X, Y, a + s * rnd() * 0.64, h * (0.58 + rnd() * 0.35), n - 1, col)
+        else if (rnd() < 0.33) dot(X, Y, rnd() * 3, '#a677ff80')
+      }
+      for (let j = 0; j < 3; j++) {
+        let col = ['#18104b', '#100b37', '#060523'][j]
+        let y = 380 + j * 80
+        for (let i = 0; i < 120; i++) {
+          let x = rnd() * 1280,
+            v = y + 210 * Math.sin(x / 407) + rnd() * 130
+          if (i % 5 === 0) fan(x, v, 0.2 - rnd() * 0.4, 16 + rnd() * 38, 6, col)
+          dot(x, v + 97, 105, col)
+        }
+      }
+      for (let i = 0; i < 60; i++) {
+        let x = rnd() > 0.5 ? rnd() * 123 : 1280 - rnd() * 123,
+          y = 240 + 480 * rnd(),
+          a = x < 640 ? 1 : -1
+        c.save()
+        c.translate(x - a * 110, y)
+        c.rotate(a * 0.86)
+        c.scale(0.35 + rnd(), 0.7 + rnd())
+        paint(
+          new Path2D('M0 0 Q-37 -96 18 -160 Q11 -122 22 -72 Q25 -39 0 0'),
+          gradient(-160, 0, i % 2 ? '#2995d286' : '#9b2bde88', '#090924'),
+        )
+        c.restore()
+      }
+      for (let x of [18, 118, 283, 1050, 1200, 1266]) fan(x, 720, 0, 48, 6, '#511ca0')
+      for (let i = 0; i < 500; i++) {
         let x = rnd() * 1280,
-          v = y + 210 * Math.sin(x / 407) + rnd() * 130
-        if (i % 5 === 0) fan(x, v, 0.2 - rnd() * 0.4, 16 + rnd() * 38, 6, col)
-        dot(x, v + 97, 105, col)
+          y = 720 - rnd() ** 2 * 105
+        light(x, y, 14, '#8f32ff50')
+        dot(x, y, rnd() * 2, '#daa4ff88')
       }
     }
-    for (let i = 0; i < 60; i++) {
-      let x = rnd() > 0.5 ? rnd() * 123 : 1280 - rnd() * 123,
-        y = 240 + 480 * rnd(),
-        a = x < 640 ? 1 : -1
+    function rift() {
       c.save()
-      c.translate(x - a * 110, y)
-      c.rotate(a * 0.86)
-      c.scale(0.35 + rnd(), 0.7 + rnd())
-      paint(
-        new Path2D('M0 0 Q-37 -96 18 -160 Q11 -122 22 -72 Q25 -39 0 0'),
-        gradient(-160, 0, i % 2 ? '#2995d286' : '#9b2bde88', '#090924'),
-      )
+      c.scale(4 / 3, 4 / 3)
+      const g = c,
+        ink = '#110d1b',
+        sin = Math.sin
+      function rect(x, y, w, h, color, d = c) {
+        d.fillStyle = color
+        d.fillRect(x, y, w, h)
+      }
+      function path(points, color, width = 0, d = c) {
+        d.beginPath()
+        for (let i = 0; i < points.length; i += 2) d.lineTo(points[i], points[i + 1])
+        if (width) {
+          d.strokeStyle = color
+          d.lineWidth = width
+          d.stroke()
+        } else {
+          d.fillStyle = color
+          d.fill()
+        }
+      }
+      function glow(x, y, r, color, d = c) {
+        const a = d.createRadialGradient(x, y, 0, x, y, r)
+        a.addColorStop(0, color)
+        a.addColorStop(1, color.slice(0, 7) + '00')
+        rect(x - r, y - r, r * 2, r * 2, a, d)
+      }
+      let seed = 137
+      function rand() {
+        return (seed = (seed * 16807) % 2147483647) / 2147483647
+      }
+      const sky = g.createLinearGradient(0, 0, 0, 540)
+      ;['#210f20', '#792332', '#e55226', '#ffad45'].forEach((s, i) => sky.addColorStop(i / 3, s))
+      rect(0, 0, 960, 540, sky, g)
+      for (let n = 0; n < 4; n++) {
+        for (let x = -20; x < 1010; x += 16 + rand() * 42) {
+          let h = 200 + n * 76 + rand() * 125 - 180 * Math.pow(Math.abs(x - 480) / 480, 2)
+          let w = 15 + rand() * 40
+          path(
+            [
+              x - w,
+              540,
+              x - w * 0.5,
+              h + 15,
+              x - w * 0.42,
+              h,
+              x + w * 0.25,
+              h - 7,
+              x + w * 0.42,
+              h + 11,
+              x + w * 0.7,
+              h + 115,
+              x + w,
+              540,
+            ],
+            ['#84223080', '#942234a0', '#67192ac0', '#431329'][n],
+            0,
+            g,
+          )
+        }
+      }
+      for (let i = 0; i < 580; i++) glow(rand() * 960, rand() * 500, rand() * 98, '#210e231e', g)
+      for (let x of [118, 305, 701, 879]) {
+        let y = x === 118 ? 303 : x === 879 ? 237 : 412,
+          w = x === 118 ? 33 : 19
+        for (let j = 0; j < 80; j++)
+          glow(x - 25 * sin(j * 0.08) + rand() * 32, y - j * 4, 32 + j * 0.55, '#230e1d44', g)
+        glow(x, y, 108, '#ff6112', g)
+        path(
+          [
+            x - w * 2,
+            540,
+            x - w,
+            y + 40,
+            x - w * 1.1,
+            y + 4,
+            x - w * 0.7,
+            y - 7,
+            x + w,
+            y,
+            x + w * 0.9,
+            y + 42,
+            x + w * 2,
+            540,
+          ],
+          '#301126',
+          0,
+          g,
+        )
+        path([x - w, y + 2, x + w, y, x + 4, y + 6], '#ffdc50', 0, g)
+        for (let j = 0; j < 20; j++) {
+          let a = x + (rand() - 0.5) * w * 2
+          path([a, y + 4, a + 4, y + rand() * 60 + 18, a + 1, y + 3], j % 2 ? '#ff5412' : '#761127', 0, g)
+        }
+      }
+      for (let i = 0; i < 85; i++) {
+        let x = rand() * 960,
+          y = 460 + rand() * 80 - 140 * Math.pow(Math.abs(x - 480) / 480, 4)
+        let w = 18 + rand() * 56
+        path([x - w, 540, x - w, y + 25, x, y, x + w, y + 18, x + w * 2, 540], ink, 0, g)
+        path([x - w, y + 25, x, y, x + w, y + 18, x - 5, y + 9, x - 15, y + 22], '#52192a', 0, g)
+        if (i % 3 === 0) {
+          glow(x, y, 89, '#ff4500a0', g)
+          path(
+            [x - w, y + 25, x, y, x + 7, y + 7, x - 14, y + 34, x + 7, y + 66, x - 19, y + 35, x, y + 6],
+            '#ff580b',
+            0,
+            g,
+          )
+          path([x - w, y + 25, x, y, x - 16, y + 34], '#ffda55', 2, g)
+        }
+      }
+
+      rect(0, 0, 960, 540, '#0f0a2866')
       c.restore()
     }
-    for (let x of [18, 118, 283, 1050, 1200, 1266]) fan(x, 720, 0, 48, 6, '#511ca0')
-    for (let i = 0; i < 500; i++) {
-      let x = rnd() * 1280,
-        y = 720 - rnd() ** 2 * 105
-      light(x, y, 14, '#8f32ff50')
-      dot(x, y, rnd() * 2, '#daa4ff88')
+    function narrows() {
+      c.fillStyle = gradient(0, 720, '#008e95', '#06496a', '#071c41', '#040f2d')
+      c.fillRect(0, 0, 1280, 720)
+      light(750, -80, 610, '#1ce6cb9d')
+      for (let i = 0; i < 44; i++) {
+        const x = 1280 * rnd(),
+          w = 100 * rnd()
+        paint(
+          new Path2D('M' + x + ' 0 h' + w + ' l-380 720 h-' + 2 * w + 'Z'),
+          gradient(0, 610, '#baffdf10', '#28fff000'),
+        )
+      }
+      const leaf = new Path2D('M0 0Q-3 -34 28 -49 Q40 -56 41 -73 Q45 -38 30 -28 Q10 -21 0 0')
+      for (let layer = 0; layer < 3; layer++) {
+        for (let i = 0; i < 34; i++) {
+          let x = 1280 * rnd(),
+            height = (0.5 + rnd() * 0.55) * (95 + 530 * Math.pow(Math.abs(x / 640 - 1), 2))
+          if (layer === 0) height += 155
+          c.save()
+          c.globalAlpha = [0.21, 0.5, 1][layer]
+          c.translate(x, 737)
+          const dy = 38,
+            phase = rnd() * tau
+          const bend = (y) => Math.sin(phase + y * 0.016) * 30
+          for (let y = 0; y < height; y += dy) {
+            const a = bend(y),
+              b = bend(y + dy)
+            paint(new Path2D('M' + a + ' ' + -y + ' L' + b + ' ' + (-y - dy)), null, '#00273c', 5)
+            c.save()
+            c.translate(a, -y)
+            c.scale(y % 76 === 0 ? 1 : -1, 0.68 + rnd() * 0.58)
+            c.rotate((b - a) * 0.01)
+            paint(leaf, gradient(-73, 0, layer === 2 ? '#188a89' : '#036579', '#003449', '#06152f'))
+            paint(new Path2D('M0 0Q4 -27 27 -42'), null, '#65ffea48', 1.5)
+            if (rnd() < 0.29) {
+              light(29, -45, 15, '#55ffc3a8')
+              dot(29, -45, 2.3, '#81ffcf')
+            }
+            c.restore()
+          }
+          c.restore()
+        }
+      }
+      for (let i = 0; i < 140; i++) {
+        const x = rnd() * 1280,
+          y = 730 - rnd() * 60,
+          r = 10 + rnd() * 48
+        dot(x, y, r, gradient(y - r, y, '#0f4454', '#030f29'))
+      }
+    }
+    function current({ x, y, w, h, vx }, t) {
+      c.save()
+      c.translate(x + (vx < 0 ? w : 0), y)
+      if (vx < 0) c.scale(-1, 1)
+      c.beginPath()
+      c.rect(0, 0, w, h)
+      c.clip()
+      c.fillStyle = gradient(0, h, '#39eff346', '#008eb740', '#39eff346')
+      c.fillRect(0, 0, w, h)
+      for (let i = 0; i < 4; i++) {
+        const line = new Path2D()
+        for (let x = 0; x <= w + 12; x += 12) {
+          line.lineTo(x, 9 + ((h - 18) * i) / 3 + 6 * Math.sin(x * 0.019 - t * 1.8 + i))
+        }
+        paint(line, null, i === 0 || i === 3 ? '#7dfaed90' : '#99ffff40', 2)
+      }
+      for (let x = ((Math.abs(vx) * t) % 134) - 70; x < w; x += 134) {
+        c.save()
+        c.translate(x, h * 0.5)
+        paint(new Path2D('M0 -12L12 0L0 12 M12 -12L24 0L12 12'), null, '#b2ffffc0', 4)
+        c.restore()
+      }
+      c.restore()
+    }
+
+    function vent({ x, y, r, phase, progress }, t) {
+      const live = phase === 'active',
+        warn = phase === 'warning'
+      c.save()
+      c.translate(x, y)
+      light(0, 0, r * 1.65, live ? '#ff4900ee' : '#ff570088')
+      dot(0, 0, r + 2, live ? '#fffac2' : warn ? '#ffbe58' : '#ac5242')
+      dot(0, 0, r, live ? '#ed3d10' : '#2c1631')
+      for (let i = 0; i < 18; i++) {
+        c.rotate(tau / 18)
+        const d = r * (0.72 + 0.1 * Math.sin(i * 31))
+        dot(0, -d, r * 0.17, live ? '#ff9411' : '#662234')
+        dot(0, -d, r * 0.13, live ? '#ffca1c' : '#381533')
+      }
+      if (live) {
+        light(0, 0, r, '#fffce5')
+        for (let i = 0; i < 23; i++) {
+          const d = ((i * 0.313 + t * 1.2) % 1) * r * 0.9
+          dot(Math.sin(i * 7) * d, Math.cos(i * 7) * d, 3, '#fffeb0')
+        }
+        paint(new Path2D('M-13 -13L13 13 M-13 13L13 -13'), null, '#71112b', 7)
+      } else if (warn) {
+        c.beginPath()
+        c.arc(0, 0, r - 3, -Math.PI / 2, -Math.PI / 2 + tau * progress)
+        c.strokeStyle = '#fff8a3'
+        c.lineWidth = 7
+        c.stroke()
+        for (let i = 0; i < 9; i++) {
+          const u = (i * 0.218 + t * 0.9) % 1
+          dot(Math.sin(i * 41) * r * 0.39, -r * u * 1.6, 4 * (1 - u), '#ffd38e')
+        }
+        label('!', 0, 12, '#ffffaf', 39)
+      } else {
+        light(0, 0, r * 0.76, '#ff592bde')
+        dot(0, 0, r * 0.35, '#140f22')
+      }
+      c.restore()
+    }
+
+    // Repaint the cached terrain only when the dive enters another region.
+    let region
+    function scenery(next) {
+      if (region === next) return
+      region = next
+      seed = 53
+      const main = c
+      c = bg.getContext('2d')
+      c.save()
+      if (region === 'Ember Rift') rift()
+      else if (region === 'Drift Narrows') narrows()
+      else bloom()
+      c.restore()
+      c = main
     }
     const dust = Array.from({ length: 300 }, () => [rnd() * 1280, rnd() * 720, rnd() * 2])
     c = screenCanvas.getContext('2d')
@@ -310,9 +558,17 @@ class Renderer {
       const { t, p, pearls, foes, shots, hp, score, wave, flash, ring, ringCenter, wake } = engine
       c.save()
       c.scale(screenCanvas.width / 1280, screenCanvas.height / 720)
+      scenery(engine.level.region)
       c.drawImage(bg, 0, 0)
+      for (const lane of engine.currents) current(lane, t)
+      for (const v of engine.vents) vent(v, t)
       for (let [x, y, r] of dust)
-        dot(x + 7 * Math.sin(t + y), (720 + y - ((t * r * 9) % 720)) % 720, r, '#abfcff75')
+        dot(
+          x + 7 * Math.sin(t + y),
+          (720 + y - ((t * r * 9) % 720)) % 720,
+          r,
+          region === 'Ember Rift' ? '#ffb55aac' : '#abfcff75',
+        )
       if (!pearls.length) descent(t)
       for (const hazard of engine.urchins) urchin(hazard, t)
       for (let b of pearls) {
