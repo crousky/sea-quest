@@ -81,7 +81,7 @@ test('endless preserves campaign checkpoint and tracks independent bests', () =>
 
 test('unreadable and malformed saves fall back safely', () => {
   const defaults = new Profile(storage()).data
-  for (const raw of ['{', 'null', '[]', '{"version":0}']) {
+  for (const raw of ['{', 'null', '[]', '{"version":0}', '{"version":{"toString":0}}']) {
     assert.deepEqual(new Profile(storage(raw)).data, defaults)
   }
   const valid = {wave: 1, hp: 3, score: 0, retries: 0, flawless: false}

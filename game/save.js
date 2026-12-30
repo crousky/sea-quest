@@ -29,7 +29,7 @@ class Profile {
     try { saved = JSON.parse(raw) } catch { return }
     if (saved?.version !== 1) {
       // Leave newer saves intact if the player opens an older offline copy.
-      if (saved?.version > 1) {
+      if (Number.isSafeInteger(saved?.version) && saved.version > 1) {
         this.storage = null
         this.available = false
       }
